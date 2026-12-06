@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+data
+client/android
+client/ios
+.git
+*.log
+.env

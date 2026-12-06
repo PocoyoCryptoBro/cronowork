@@ -1,0 +1,15 @@
+services:
+  cronowork:
+    build: .
+    image: cronowork:latest
+    container_name: cronowork
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - PORT=3000
+      # Si se deja vacío, el servidor genera uno seguro y lo guarda en ./data/jwt.secret
+      - JWT_SECRET=${JWT_SECRET:-}
+      - TZ=${TZ:-Europe/Madrid}
+    volumes:
+      - ./data:/app/data
