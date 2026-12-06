@@ -118,6 +118,6 @@ export const api = {
   users: () => request<{ users: User[] }>('GET', '/users'),
   createUser: (p: { username: string; name: string; password: string; role: 'boss' | 'employee' }) =>
     request<{ user: User }>('POST', '/users', p),
-  updateUser: (id: number, p: Partial<{ name: string; role: 'boss' | 'employee'; active: boolean; password: string }>) =>
+  updateUser: (id: number, p: Partial<{ name: string; username: string; role: 'boss' | 'employee'; active: boolean; password: string }>) =>
     request<{ user: User; token?: string }>('PATCH', `/users/${id}`, p),
 };

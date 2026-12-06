@@ -45,8 +45,20 @@ router.patch('/:id', (req, res) => {
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow | undefined;
   if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
 
-  const { name, role, active, password } = req.body ?? {};
+  const { name, role, active, password, username } = req.body ?? {};
   const isSelf = id === req.user!.id;
+  let usernameChanged = false;
+
+  if (username !== undefined && username !== user.username) {
+    if (typeof username !== 'string' || !USERNAME_RE.test(username.trim())) {
+      return res.status(400).json({ error: 'Usuario no válido (3-32 caracteres: letras, números, . _ -)' });
+    }
+    const taken = db.prepare('SELECT id FROM users WHERE username = ? COLLATE NOCASE AND id != ?').get(username.trim(), id);
+    if (taken) return res.status(409).json({ error: 'Ese nombre de usuario ya existe' });
+    db.prepare('UPDATE users SET username = ?, token_version = token_version + 1 WHERE id = ?').run(username.trim(), id);
+    usernameChanged = true;
+    if (!isSelf) kickUser(id);
+  }
 
   if (name !== undefined) {
     if (typeof name !== 'string' || !name.trim()) return res.status(400).json({ error: 'Nombre no válido' });
@@ -95,7 +107,7 @@ router.patch('/:id', (req, res) => {
   emit('users', {}, { bosses: true });
   emit('clock', { userId: id }, { bosses: true });
   // Si el jefe cambia su propia contraseña, se le devuelve un token nuevo para no echarle
-  const token = isSelf && password !== undefined ? signToken(updated, true) : undefined;
+  const token = isSelf && (password !== undefined || usernameChanged) ? signToken(updated, true) : undefined;
   res.json({ user: publicUser(updated), token });
 });
 

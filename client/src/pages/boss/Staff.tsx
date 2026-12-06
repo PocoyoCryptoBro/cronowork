@@ -184,6 +184,7 @@ function CreateUserModal({ open, onClose, onSaved }: { open: boolean; onClose: (
 function EditUserModal({ user, onClose, onSaved }: { user: User | null; onClose: () => void; onSaved: () => void }) {
   const { user: me, replaceToken } = useAuth();
   const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
   const [role, setRole] = useState<Role>('employee');
   const [active, setActive] = useState(true);
   const [password, setPassword] = useState('');
@@ -193,6 +194,7 @@ function EditUserModal({ user, onClose, onSaved }: { user: User | null; onClose:
   useEffect(() => {
     if (user) {
       setName(user.name);
+      setUsername(user.username);
       setRole(user.role);
       setActive(user.active);
       setPassword('');
@@ -210,6 +212,7 @@ function EditUserModal({ user, onClose, onSaved }: { user: User | null; onClose:
     try {
       const patch: Parameters<typeof api.updateUser>[1] = {};
       if (name !== user.name) patch.name = name;
+      if (username.trim() !== user.username) patch.username = username.trim();
       if (role !== user.role) patch.role = role;
       if (active !== user.active) patch.active = active;
       if (password) patch.password = password;
@@ -238,9 +241,9 @@ function EditUserModal({ user, onClose, onSaved }: { user: User | null; onClose:
       }
     >
       <div className="space-y-4">
-        <div className="text-sm text-slate-500">
-          Usuario: <span className="font-semibold text-slate-700 dark:text-slate-200">@{user.username}</span>
-        </div>
+        <Field label="Usuario (para iniciar sesión)">
+          <Input value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+        </Field>
         <Field label="Nombre visible">
           <Input value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
