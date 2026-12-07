@@ -109,6 +109,8 @@ export const api = {
   // Historial y supervisión
   history: (month: string, userId?: number | 'all') =>
     request<HistoryResponse>('GET', `/history${q({ month, userId })}`),
+  historyRange: (from: string, to: string, userId?: number | 'all') =>
+    request<HistoryResponse>('GET', `/history${q({ from, to, userId })}`),
   live: () => request<{ serverNow: number; users: LiveEntry[] }>('GET', '/live'),
   createSession: (p: SessionPayload) => request<{ session: WorkSession }>('POST', '/sessions', p),
   updateSession: (id: number, p: SessionPayload) => request<{ session: WorkSession }>('PUT', `/sessions/${id}`, p),

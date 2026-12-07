@@ -17,9 +17,21 @@ const clean = (v: unknown, max = 80) => (typeof v === 'string' ? v.trim().slice(
  */
 router.get('/history', (req, res) => {
   const me = req.user!;
-  const month = isMonth(req.query.month) ? req.query.month : localDate().slice(0, 7);
-  const { from, to } = monthRange(month);
   const today = localDate();
+  let month = isMonth(req.query.month) ? req.query.month : today.slice(0, 7);
+  let { from, to } = monthRange(month);
+  // Rango libre (desde/hasta): sustituye al mes
+  if (req.query.from !== undefined || req.query.to !== undefined) {
+    const qf = req.query.from;
+    const qt = req.query.to;
+    if (!isDate(qf) || !isDate(qt)) return res.status(400).json({ error: 'Fechas no válidas' });
+    if (qf > qt) return res.status(400).json({ error: 'La fecha "desde" debe ser anterior a "hasta"' });
+    const span = (Date.parse(qt) - Date.parse(qf)) / 86_400_000;
+    if (span > 1830) return res.status(400).json({ error: 'El rango máximo es de 5 años' });
+    from = qf;
+    to = qt;
+    month = qf.slice(0, 7);
+  }
 
   let users: UserRow[];
   if (me.role !== 'boss') {
@@ -82,7 +94,7 @@ router.get('/history', (req, res) => {
   }
 
   days.sort((a: any, b: any) => (a.date === b.date ? a.userName.localeCompare(b.userName) : a.date < b.date ? 1 : -1));
-  res.json({ month, days, totals });
+  res.json({ month, from, to, days, totals });
 });
 
 /** Monitor en vivo: estado de cada usuario activo ahora mismo */

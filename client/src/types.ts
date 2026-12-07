@@ -81,6 +81,8 @@ export interface HistoryDay {
 
 export interface HistoryResponse {
   month: string;
+  from: string;
+  to: string;
   days: HistoryDay[];
   totals: { workedMs: number; pauseMs: number; assignedMs: number; balanceMs: number };
 }
